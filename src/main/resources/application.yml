@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: messpulse-rag
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Every value can be overridden with an environment variable, so the same jar
+# runs fully offline (defaults) or against real providers (see README).
+rag:
+  chunking:
+    size: 500                                   # target chunk length in characters
+    overlap: 50                                 # characters shared by neighbouring chunks
+  retrieval:
+    top-k: 5                                    # chunks handed to the LLM per question
+    min-score: 0.0                              # cosine-similarity floor; 0 keeps every hit
+  embedding:
+    provider: ${RAG_EMBEDDING_PROVIDER:hashing}  # hashing | openai | voyage
+    model: ${RAG_EMBEDDING_MODEL:text-embedding-3-small}
+    dimensions: ${RAG_EMBEDDING_DIMENSIONS:1536}
+    api-key: ${RAG_EMBEDDING_API_KEY:${OPENAI_API_KEY:}}
+    batch-size: 64                              # texts per embedding request
+  chat:
+    provider: ${RAG_CHAT_PROVIDER:stub}          # stub | anthropic (reads ANTHROPIC_API_KEY)
+    model: ${RAG_CHAT_MODEL:claude-opus-5}
+    max-tokens: 8192
+    effort: ${RAG_CHAT_EFFORT:medium}            # low | medium | high | xhigh | max
+  vector-store:
+    type: ${RAG_VECTOR_STORE:memory}             # memory | pgvector
+    url: ${RAG_DATABASE_URL:jdbc:postgresql://localhost:5432/rag}
+    username: ${RAG_DATABASE_USER:rag}
+    password: ${RAG_DATABASE_PASSWORD:rag}
